@@ -1,0 +1,2 @@
+# Asset rules
+- Derive native launcher, installed-web-app, and favicon images from the selected logo, keeping adaptive foreground artwork within the central safe zone; this prevents inconsistent branding and launcher clipping.
