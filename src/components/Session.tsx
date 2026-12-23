@@ -147,23 +147,53 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
     };
   }, []);
 
-  // Focus tracking — time away always counts; a departure longer than an accidental switch is a focus break
+  // Focus tracking — time away always counts; a departure longer than an accidental switch is a focus break.
+  // Leaving is detected three ways, because not every phone, browser or embedded preview reports all of them:
+  // the page being hidden, the window losing focus, and the clock jumping while the app was frozen.
   useEffect(() => {
-    const onVis = () => {
-      if (document.visibilityState === "hidden") {
-        if (!awayStartRef.current) awayStartRef.current = Date.now();
-      } else if (document.visibilityState === "visible" && awayStartRef.current) {
-        const delta = Date.now() - awayStartRef.current;
-        awayStartRef.current = null;
-        setAwayMs(ms => ms + delta);
-        if (isCountedBreak(delta)) {
-          setFocusBreaks(n => n + 1);
-          if (phaseRef.current !== "done") setAwayNotice(delta);
-        }
+    let lastBeat = Date.now();
+    let lastReturn = 0;
+    const leave = () => {
+      if (!awayStartRef.current) awayStartRef.current = Date.now();
+    };
+    const recordAway = (delta: number) => {
+      lastReturn = Date.now();
+      if (delta <= 0) return;
+      setAwayMs(ms => ms + delta);
+      if (isCountedBreak(delta)) {
+        setFocusBreaks(n => n + 1);
+        if (phaseRef.current !== "done") setAwayNotice(delta);
       }
     };
+    const comeBack = () => {
+      if (!awayStartRef.current) return;
+      if (document.visibilityState !== "visible" || !document.hasFocus()) return;
+      const delta = Date.now() - awayStartRef.current;
+      awayStartRef.current = null;
+      recordAway(delta);
+    };
+    const onVis = () => (document.visibilityState === "hidden" ? leave() : comeBack());
+    const onBlur = () => { if (!document.hasFocus()) leave(); };
+    const beat = setInterval(() => {
+      const now = Date.now();
+      const gap = now - lastBeat;
+      // The app was frozen in the background without telling us it was hidden
+      if (gap > 4000 && !awayStartRef.current && lastReturn < lastBeat) recordAway(gap);
+      lastBeat = now;
+    }, 1000);
     document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", leave);
+    window.addEventListener("pageshow", comeBack);
+    window.addEventListener("blur", onBlur);
+    window.addEventListener("focus", comeBack);
+    return () => {
+      clearInterval(beat);
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pagehide", leave);
+      window.removeEventListener("pageshow", comeBack);
+      window.removeEventListener("blur", onBlur);
+      window.removeEventListener("focus", comeBack);
+    };
   }, []);
 
   // Warn before navigating away
