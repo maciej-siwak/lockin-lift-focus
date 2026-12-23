@@ -7,6 +7,7 @@ import type { Workout, SessionLog, ExerciseLog, SetLog, ExerciseMode } from "@/l
 import { beep, vibrate } from "@/lib/feedback";
 import { toast } from "sonner";
 import { useT } from "@/lib/i18n";
+import { computeFocusScore, formatAway, isCountedBreak, secondsUntil } from "@/lib/focus";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -54,6 +55,13 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
   const [focusBreaks, setFocusBreaks] = useState(0);
   const [awayMs, setAwayMs] = useState(0);
   const awayStartRef = useRef<number | null>(null);
+  const [awayNotice, setAwayNotice] = useState<number | null>(null);
+  const endedAtRef = useRef<number | null>(null);
+  const phaseRef = useRef<Phase>(phase);
+  phaseRef.current = phase;
+  // Countdowns run from their scheduled finish time, so they stay correct after the app was in the background
+  const restEndRef = useRef(0);
+  const timeEndRef = useRef(0);
   const [exitOpen, setExitOpen] = useState(false);
 
   // Countdown timer for time-based exercises (during lifting phase)
@@ -72,6 +80,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
   // Reset countdown whenever we enter a new lifting set for a time-based exercise
   useEffect(() => {
     if (phase === "lifting" && currentMode === "time") {
+      timeEndRef.current = Date.now() + targetSeconds * 1000;
       setTimeLeft(targetSeconds);
       setTimerRunning(true);
       lastTimerBeepRef.current = -1;
@@ -81,24 +90,24 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
   // Tick the countdown
   useEffect(() => {
     if (!timerRunning || phase !== "lifting") return;
-    const id = setInterval(() => {
-      setTimeLeft(prev => {
-        const next = prev - 1;
-        if (next <= 5 && next > 0 && next !== lastTimerBeepRef.current) {
-          lastTimerBeepRef.current = next;
-          if (settings.sound) beep(880, 0.08, 0.18);
-          if (settings.vibration) vibrate(40);
-        }
-        if (next <= 0) {
-          if (settings.sound) beep(1320, 0.25, 0.25);
-          if (settings.vibration) vibrate([100, 60, 200]);
-          clearInterval(id);
-          setTimerRunning(false);
-          return 0;
-        }
-        return next;
-      });
-    }, 1000);
+    const tick = () => {
+      const next = secondsUntil(timeEndRef.current);
+      if (next <= 0) {
+        if (settings.sound) beep(1320, 0.25, 0.25);
+        if (settings.vibration) vibrate([100, 60, 200]);
+        clearInterval(id);
+        setTimeLeft(0);
+        setTimerRunning(false);
+        return;
+      }
+      if (next <= 5 && next !== lastTimerBeepRef.current) {
+        lastTimerBeepRef.current = next;
+        if (settings.sound) beep(880, 0.08, 0.18);
+        if (settings.vibration) vibrate(40);
+      }
+      setTimeLeft(next);
+    };
+    const id = setInterval(tick, 250);
     return () => clearInterval(id);
   }, [timerRunning, phase, settings]);
 
@@ -138,16 +147,19 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
     };
   }, []);
 
-  // Focus break tracking — count app/tab backgrounding during a session
+  // Focus tracking — time away always counts; a departure longer than an accidental switch is a focus break
   useEffect(() => {
     const onVis = () => {
       if (document.visibilityState === "hidden") {
-        awayStartRef.current = Date.now();
-        setFocusBreaks(n => n + 1);
+        if (!awayStartRef.current) awayStartRef.current = Date.now();
       } else if (document.visibilityState === "visible" && awayStartRef.current) {
         const delta = Date.now() - awayStartRef.current;
         awayStartRef.current = null;
         setAwayMs(ms => ms + delta);
+        if (isCountedBreak(delta)) {
+          setFocusBreaks(n => n + 1);
+          if (phaseRef.current !== "done") setAwayNotice(delta);
+        }
       }
     };
     document.addEventListener("visibilitychange", onVis);
@@ -164,42 +176,43 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
   // Rest timer
   useEffect(() => {
     if (phase !== "resting") return;
-    const id = setInterval(() => {
-      setRestLeft(prev => {
-        const next = prev - 1;
-        if (next <= 10 && next > 0 && next !== lastBeepRef.current) {
-          lastBeepRef.current = next;
-          if (settings.sound) beep(880, 0.08, 0.18);
-          if (settings.vibration) vibrate(40);
-        }
-        if (next <= 0) {
-          if (settings.sound) beep(1320, 0.25, 0.25);
-          if (settings.vibration) vibrate([100, 60, 200]);
-          clearInterval(id);
-          setReadyLeft(3);
-          setPhase("ready");
-          return 0;
-        }
-        return next;
-      });
-    }, 1000);
+    const tick = () => {
+      const next = secondsUntil(restEndRef.current);
+      if (next <= 0) {
+        if (settings.sound) beep(1320, 0.25, 0.25);
+        if (settings.vibration) vibrate([100, 60, 200]);
+        clearInterval(id);
+        setRestLeft(0);
+        setReadyLeft(3);
+        setPhase("ready");
+        return;
+      }
+      if (next <= 10 && next !== lastBeepRef.current) {
+        lastBeepRef.current = next;
+        if (settings.sound) beep(880, 0.08, 0.18);
+        if (settings.vibration) vibrate(40);
+      }
+      setRestLeft(next);
+    };
+    const id = setInterval(tick, 250);
     return () => clearInterval(id);
   }, [phase, settings]);
 
   // Ready, Set, Lift! interlude
   useEffect(() => {
     if (phase !== "ready") return;
-    const id = setInterval(() => {
-      setReadyLeft(prev => {
-        const next = prev - 1;
-        if (next <= 0) {
-          clearInterval(id);
-          setPhase("lifting");
-          return 0;
-        }
-        return next;
-      });
-    }, 1000);
+    const endsAt = Date.now() + 3000;
+    const tick = () => {
+      const next = secondsUntil(endsAt);
+      if (next <= 0) {
+        clearInterval(id);
+        setReadyLeft(0);
+        setPhase("lifting");
+        return;
+      }
+      setReadyLeft(next);
+    };
+    const id = setInterval(tick, 250);
     return () => clearInterval(id);
   }, [phase]);
 
@@ -258,6 +271,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
       setPendingSets(seed);
       setPhase("logging");
     } else {
+      restEndRef.current = Date.now() + current.restSeconds * 1000;
       setRestLeft(current.restSeconds);
       lastBeepRef.current = -1;
       setPhase("resting");
@@ -273,13 +287,15 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
   const saveLogged = (newLogs: ExerciseLog[]) => {
     // Snapshot focus stats. If currently away, include current away interval.
     const totalAway = awayMs + (awayStartRef.current ? Date.now() - awayStartRef.current : 0);
-    const focusScore = computeFocusScore(focusBreaks, totalAway);
+    const endedAt = Date.now();
+    endedAtRef.current = endedAt;
+    const focusScore = computeFocusScore({ breaks: focusBreaks, awayMs: totalAway, durationMs: endedAt - startedAtRef.current });
     const session: SessionLog = {
       id: sessionIdRef.current,
       workoutId: workout.id,
       workoutName: workout.name,
       startedAt: startedAtRef.current,
-      endedAt: Date.now(),
+      endedAt,
       exercises: newLogs,
       focusBreaks,
       awayMs: totalAway,
@@ -352,7 +368,11 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
     const totalVolume = logs.reduce((s, e) => s + e.sets.reduce((ss, x) => ss + x.reps * x.weight, 0), 0);
     const setsLogged = logs.reduce((s, e) => s + e.sets.length, 0);
     const totalAway = awayMs + (awayStartRef.current ? Date.now() - awayStartRef.current : 0);
-    const focusScore = computeFocusScore(focusBreaks, totalAway);
+    const focusScore = computeFocusScore({
+      breaks: focusBreaks,
+      awayMs: totalAway,
+      durationMs: (endedAtRef.current ?? Date.now()) - startedAtRef.current,
+    });
     const fl = focusLabel(focusScore);
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center">
@@ -452,6 +472,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
           )}
         </div>
         <ExitDialog open={exitOpen} onOpenChange={setExitOpen} hasLogs={logs.length > 0} onConfirm={confirmExit} t={t} />
+        <AwayDialog awayMs={awayNotice} totalAwayMs={awayMs} breaks={focusBreaks} onClose={() => setAwayNotice(null)} t={t} />
       </AppShell>
     );
   }
@@ -553,6 +574,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
           </div>
         </div>
         <ExitDialog open={exitOpen} onOpenChange={setExitOpen} hasLogs={logs.length > 0} onConfirm={confirmExit} t={t} />
+        <AwayDialog awayMs={awayNotice} totalAwayMs={awayMs} breaks={focusBreaks} onClose={() => setAwayNotice(null)} t={t} />
       </AppShell>
     );
   }
@@ -675,7 +697,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
             <p className="mt-2 text-sm text-muted-foreground">{t("session.nextSet", { n: setIdx + 1, total: current!.sets })}</p>
 
             <div className="mt-10 grid grid-cols-2 gap-3 w-full">
-              <Button variant="outline" onClick={() => setRestLeft(r => r + 15)} className="h-14 rounded-2xl border-border bg-secondary text-foreground font-semibold">{t("session.add15")}</Button>
+              <Button variant="outline" onClick={() => { restEndRef.current += 15_000; setRestLeft(secondsUntil(restEndRef.current)); }} className="h-14 rounded-2xl border-border bg-secondary text-foreground font-semibold">{t("session.add15")}</Button>
               <Button onClick={skipRest} className="h-14 rounded-2xl bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">
                 <SkipForward className="w-4 h-4 mr-1.5" /> {t("session.skipRest")}
               </Button>
@@ -711,6 +733,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
         )}
       </div>
       <ExitDialog open={exitOpen} onOpenChange={setExitOpen} hasLogs={logs.length > 0} onConfirm={confirmExit} t={t} />
+        <AwayDialog awayMs={awayNotice} totalAwayMs={awayMs} breaks={focusBreaks} onClose={() => setAwayNotice(null)} t={t} />
     </AppShell>
   );
 };
@@ -720,13 +743,6 @@ function formatTime(s: number) {
   const sec = s % 60;
   if (m > 0) return `${m}:${String(sec).padStart(2, "0")}`;
   return String(sec);
-}
-
-function computeFocusScore(breaks: number, totalAwayMs: number): number {
-  let score = 100;
-  score -= breaks * 5;
-  if (totalAwayMs > 30_000) score -= 10;
-  return Math.max(0, Math.min(100, score));
 }
 
 function focusLabel(score: number): { label: string; tone: string } {
@@ -767,6 +783,43 @@ const FocusChip = ({ count, t }: { count: number; t: (k: string, p?: Record<stri
   );
 };
 
+
+const AwayDialog = ({
+  awayMs, totalAwayMs, breaks, onClose, t,
+}: {
+  awayMs: number | null;
+  totalAwayMs: number;
+  breaks: number;
+  onClose: () => void;
+  t: (k: string, p?: Record<string, string | number>) => string;
+}) => (
+  <AlertDialog open={awayMs != null} onOpenChange={v => { if (!v) onClose(); }}>
+    <AlertDialogContent className="rounded-2xl border-border bg-card max-w-sm">
+      <AlertDialogHeader>
+        <AlertDialogTitle className="text-xl font-extrabold tracking-tight">
+          {t("session.awayTitle", { time: formatAway(awayMs ?? 0) })}
+        </AlertDialogTitle>
+        <AlertDialogDescription asChild>
+          <div className="mt-1 grid grid-cols-2 gap-2 text-left">
+            <div className="rounded-xl border border-border bg-secondary p-3">
+              <p className="font-mono-timer text-lg font-bold text-foreground">{formatAway(totalAwayMs)}</p>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">{t("session.awayTotal")}</p>
+            </div>
+            <div className="rounded-xl border border-border bg-secondary p-3">
+              <p className="font-mono-timer text-lg font-bold text-foreground">{breaks}</p>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">{t("session.awayBreaks")}</p>
+            </div>
+          </div>
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogAction onClick={onClose} className="h-12 w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-bold">
+          {t("session.continueWorkout")}
+        </AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>
+);
 
 const ExitDialog = ({
   open, onOpenChange, hasLogs, onConfirm, t,
