@@ -137,7 +137,7 @@ export const ExerciseSuggestions = ({ onBack, onViewExercise }: Props) => {
               {g.items.map((it, i) => (
                 <li
                   key={it.name}
-                  className="group relative rounded-2xl bg-card border border-border p-5 shadow-card transition-base hover:border-primary/40"
+                  className="premium-surface group relative rounded-2xl bg-card border border-border p-5 shadow-card transition-base hover:border-primary/40"
                 >
                   <button
                     onClick={() => onViewExercise?.(it.name)}

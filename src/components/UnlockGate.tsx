@@ -88,7 +88,7 @@ export const UnlockGate = ({ children }: Props) => {
           {t("unlock.pitchBefore")}<span className="font-semibold text-foreground">Lock In</span>{t("unlock.pitchAfter")}
         </p>
 
-        <div className="mt-8 w-full rounded-3xl border-2 border-primary/60 bg-card/60 p-5 shadow-glow">
+        <div className="premium-surface mt-8 w-full rounded-3xl border-2 border-primary/60 bg-card/60 p-5 shadow-glow">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-primary/15 flex items-center justify-center text-primary">
               <Sparkles className="w-5 h-5" strokeWidth={2.5} />

@@ -179,7 +179,7 @@ export const Records = ({ onBack }: Props) => {
     >
       <div className="pt-5">
         {hallOfFame.length > 0 && (
-          <section className="rounded-2xl bg-gradient-dark border border-border p-4 shadow-card mb-4">
+          <section className="premium-surface rounded-2xl bg-gradient-dark border border-border p-4 shadow-card mb-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Crown className="w-4 h-4 text-primary" />
@@ -229,7 +229,7 @@ export const Records = ({ onBack }: Props) => {
             <p className="mt-3 text-sm text-muted-foreground">{t("records.empty")}</p>
           </div>
         ) : (
-          <section className="rounded-2xl bg-gradient-dark border border-border p-4 shadow-card">
+          <section className="premium-surface rounded-2xl bg-gradient-dark border border-border p-4 shadow-card">
             <div className="flex items-center gap-2">
               <Trophy className="w-4 h-4 text-primary" />
               <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">{t("records.top3")}</h3>

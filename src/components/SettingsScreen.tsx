@@ -131,13 +131,7 @@ export const SettingsScreen = ({ onBack }: Props) => {
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <button
-              className="w-full h-14 rounded-2xl border font-bold flex items-center justify-center gap-2 transition-base"
-              style={{
-                borderColor: "hsl(28 100% 55% / 0.5)",
-                backgroundColor: "hsl(28 100% 55% / 0.1)",
-                color: "hsl(28 100% 60%)",
-                boxShadow: "0 0 24px hsl(28 100% 55% / 0.45)",
-              }}
+              className="w-full h-14 rounded-2xl border border-destructive/25 bg-destructive/5 text-destructive font-semibold flex items-center justify-center gap-2 transition-base hover:bg-destructive/10"
             >
               <Trash2 className="w-4 h-4" />
               {t("settings.resetApp")}
@@ -152,8 +146,7 @@ export const SettingsScreen = ({ onBack }: Props) => {
               <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
               <AlertDialogAction
                 onClick={resetApp}
-                className="text-white"
-                style={{ backgroundColor: "hsl(28 100% 55%)" }}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
                 {t("settings.resetConfirmCta")}
               </AlertDialogAction>
@@ -168,7 +161,7 @@ export const SettingsScreen = ({ onBack }: Props) => {
 };
 
 const Card = ({ children }: { children: React.ReactNode }) => (
-  <div className="rounded-2xl bg-card border border-border p-4">{children}</div>
+  <div className="premium-surface rounded-2xl bg-card border border-border p-4">{children}</div>
 );
 const Label = ({ children }: { children: React.ReactNode }) => (
   <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{children}</h3>

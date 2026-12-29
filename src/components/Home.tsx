@@ -88,11 +88,11 @@ export const Home = ({ onNewWorkout, onEditWorkout, onStartWorkout, onOpenSettin
       }
     >
       {/* Greeting */}
-      <section className="pt-8 animate-slide-up">
+      <section className="pt-9 animate-slide-up">
         <p className="font-mono-data text-[10px] uppercase tracking-[0.32em] text-muted-foreground/80">
           {today}
         </p>
-        <h1 className="mt-3 text-[40px] leading-[0.95] font-display uppercase break-words">
+        <h1 className="mt-3 text-[48px] leading-[0.98] font-display uppercase break-words">
           {greeting}
         </h1>
         <p className="mt-2 text-[15px] leading-snug text-muted-foreground">
@@ -102,10 +102,10 @@ export const Home = ({ onNewWorkout, onEditWorkout, onStartWorkout, onOpenSettin
       </section>
 
       {/* Focus records strip */}
-      <section className="mt-8 rounded-2xl border border-border/70 bg-card p-4 shadow-glow animate-slide-up delay-1">
-        <div className="flex items-center gap-2 mb-3">
+      <section className="premium-surface premium-instrument mt-7 rounded-2xl border border-border/70 bg-card p-5 shadow-glow animate-slide-up delay-1">
+        <div className="flex items-center gap-2 mb-5">
           <Eye className="w-3.5 h-3.5 text-primary" strokeWidth={1.75} />
-          <h3 className="font-mono-data text-[10px] uppercase tracking-[0.2em] text-primary">
+          <h3 className="font-mono-data text-[11px] uppercase tracking-[0.16em] text-primary">
             {t("records.focusRecords")}
           </h3>
         </div>
@@ -125,10 +125,10 @@ export const Home = ({ onNewWorkout, onEditWorkout, onStartWorkout, onOpenSettin
       <section className="mt-4 animate-slide-up delay-2">
         <button
           onClick={onNewWorkout}
-          className="group press relative w-full rounded-2xl border border-border bg-card p-4 text-left overflow-hidden transition-base hover:border-primary/50 "
+          className="premium-surface group press relative w-full rounded-2xl border border-primary/25 bg-card p-5 text-left overflow-hidden transition-base hover:border-primary/50 "
         >
           <div className="flex items-center gap-4">
-            <div className="w-11 h-11 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0">
+            <div className="gold-action w-12 h-12 rounded-2xl bg-primary text-primary-foreground flex items-center justify-center shrink-0">
               <Plus className="w-5 h-5" strokeWidth={2.5} />
             </div>
             <div className="flex-1 min-w-0">
@@ -143,12 +143,12 @@ export const Home = ({ onNewWorkout, onEditWorkout, onStartWorkout, onOpenSettin
       </section>
 
       {/* Section divider */}
-      <SectionDivider className="mt-12 animate-slide-up delay-3" />
+      <SectionDivider className="mt-9 animate-slide-up delay-3" />
 
       {/* Workouts */}
-      <section className="mt-8 animate-slide-up delay-3">
+      <section className="mt-6 animate-slide-up delay-3">
         <div className="flex items-baseline justify-between mb-4">
-          <h3 className="font-mono-data text-[10px] uppercase tracking-[0.2em] text-primary">{t("home.yourWorkouts")}</h3>
+          <h3 className="font-mono-data text-[11px] uppercase tracking-[0.16em] text-primary">{t("home.yourWorkouts")}</h3>
           <span className="font-mono-data text-[10px] tracking-[0.15em] text-muted-foreground/70 tabular-nums">
             {String(workouts.length).padStart(2, "0")}
           </span>
@@ -167,10 +167,10 @@ export const Home = ({ onNewWorkout, onEditWorkout, onStartWorkout, onOpenSettin
               return (
                 <li
                   key={w.id}
-                  className="group rounded-2xl bg-card border border-border/70 p-3 transition-base hover:border-primary/40"
+                  className="premium-surface group rounded-2xl bg-card border border-border/70 p-3 transition-base hover:border-primary/40"
                 >
                   <div className="flex items-center gap-3.5">
-                    <div className="w-11 h-11 shrink-0 rounded-xl bg-secondary/70 flex items-center justify-center text-muted-foreground">
+                    <div className="icon-medallion w-11 h-11 shrink-0 rounded-xl flex items-center justify-center">
                       <Dumbbell className="w-[18px] h-[18px]" strokeWidth={1.75} />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -203,7 +203,7 @@ export const Home = ({ onNewWorkout, onEditWorkout, onStartWorkout, onOpenSettin
                         onClick={() => onStartWorkout(w.id)}
                         disabled={disabled}
                         aria-label={t("home.lockIn")}
-                        className="ml-1.5 w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center transition-base hover:brightness-110 active:scale-95 disabled:opacity-30 disabled:pointer-events-none"
+                        className="gold-action ml-1.5 w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center transition-base hover:brightness-110 active:scale-95 disabled:opacity-30 disabled:pointer-events-none"
                       >
                         <Play className="w-[14px] h-[14px] fill-current ml-0.5" />
                       </button>
@@ -217,33 +217,33 @@ export const Home = ({ onNewWorkout, onEditWorkout, onStartWorkout, onOpenSettin
       </section>
 
       {/* Section divider */}
-      <SectionDivider className="mt-12 animate-slide-up delay-4" />
+      <SectionDivider className="mt-9 animate-slide-up delay-4" />
 
       {/* Progress */}
-      <section className="mt-8 mb-8 animate-slide-up delay-4">
-        <h3 className="font-mono-data text-[10px] uppercase tracking-[0.2em] text-primary mb-4">{t("home.progress")}</h3>
-        <div className="grid grid-cols-2 gap-2 stagger">
+      <section className="mt-6 mb-8 animate-slide-up delay-4">
+        <h3 className="font-mono-data text-[11px] uppercase tracking-[0.16em] text-primary mb-4">{t("home.progress")}</h3>
+        <div className="grid grid-cols-2 gap-3 stagger">
           <ProgressTile
             onClick={onOpenRecords}
-            icon={<Trophy className="w-[15px] h-[15px]" strokeWidth={1.75} />}
+            icon={<Trophy className="w-5 h-5" strokeWidth={1.5} />}
             label={t("home.records")}
             desc={t("home.recordsDesc")}
           />
           <ProgressTile
             onClick={onOpenHistory}
-            icon={<HistoryIcon className="w-[15px] h-[15px]" strokeWidth={1.75} />}
+            icon={<HistoryIcon className="w-5 h-5" strokeWidth={1.5} />}
             label={t("home.history")}
             desc={t("home.historyDesc")}
           />
           <ProgressTile
             onClick={onOpenSuggestions}
-            icon={<Lightbulb className="w-[15px] h-[15px]" strokeWidth={1.75} />}
+            icon={<Lightbulb className="w-5 h-5" strokeWidth={1.5} />}
             label={t("home.suggestions")}
             desc={t("home.suggestionsDesc")}
           />
           <ProgressTile
             onClick={onOpenCharts}
-            icon={<LineChartIcon className="w-[15px] h-[15px]" strokeWidth={1.75} />}
+            icon={<LineChartIcon className="w-5 h-5" strokeWidth={1.5} />}
             label={t("home.charts")}
             desc={t("home.chartsDesc")}
           />
@@ -266,12 +266,12 @@ const FocusCell = ({
 }) => (
   <div className="px-2 first:pl-0 last:pr-0 text-center">
     <div className="flex items-baseline justify-center gap-1">
-      <span className={`font-display text-[30px] leading-none tabular-nums ${accent ? "text-primary" : "text-foreground"}`}>
+      <span className={`font-display text-[38px] leading-none tabular-nums ${accent ? "text-primary" : "text-foreground"}`}>
         {value}
       </span>
       {icon && <span className={accent ? "text-primary" : "text-muted-foreground/60"}>{icon}</span>}
     </div>
-    <p className="mt-2 font-mono-data text-[9px] uppercase tracking-[0.18em] text-muted-foreground leading-tight">
+    <p className="mt-2 font-mono-data text-[10px] tracking-[0.02em] text-muted-foreground leading-tight">
       {label}
     </p>
   </div>
@@ -290,17 +290,17 @@ const ProgressTile = ({
 }) => (
   <button
     onClick={onClick}
-    className="group press rounded-2xl bg-card border border-border/70 p-4 flex flex-col gap-4 text-left transition-base hover:border-primary/40"
+    className="premium-surface group press rounded-2xl bg-card border border-border/70 p-4 flex flex-col gap-6 text-left transition-base hover:border-primary/40"
   >
     <div className="flex items-center justify-between">
-      <div className="w-9 h-9 rounded-xl bg-secondary/70 flex items-center justify-center text-muted-foreground transition-base group-hover:text-primary group-hover:bg-primary/10">
+      <div className="icon-medallion w-11 h-11 rounded-2xl flex items-center justify-center transition-base">
         {icon}
       </div>
       <ChevronRight className="w-4 h-4 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5" />
     </div>
     <div>
-      <p className="font-semibold text-[14px] leading-tight tracking-tight">{label}</p>
-      <p className="font-mono-data text-[10px] uppercase tracking-[0.18em] text-muted-foreground mt-1.5 leading-snug">{desc}</p>
+      <p className="font-semibold text-[16px] leading-tight tracking-tight">{label}</p>
+      <p className="text-[12px] text-muted-foreground mt-1.5 leading-relaxed">{desc}</p>
     </div>
   </button>
 );

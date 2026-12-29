@@ -416,7 +416,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
           <Stat label={t("session.repsLabel")} value={totalReps} />
           <Stat label={t("history.vol", { unit: settings.weightUnit })} value={Math.round(totalVolume)} />
         </div>
-        <div className="mt-4 w-full max-w-xs rounded-2xl bg-card border border-border p-4 text-left">
+        <div className="premium-surface mt-4 w-full max-w-xs rounded-2xl bg-card border border-border p-4 text-left">
           <div className="flex items-baseline justify-between gap-3">
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t("session.focusScore")}</p>
@@ -481,7 +481,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
               <li key={e.id}>
                 <button
                   onClick={() => pickExercise(i)}
-                  className="w-full rounded-2xl bg-card border border-border p-4 flex items-center gap-3 text-left transition-base hover:bg-secondary hover:border-primary/40"
+                  className="premium-surface w-full rounded-2xl bg-card border border-border p-4 flex items-center gap-3 text-left transition-base hover:bg-secondary hover:border-primary/40"
                 >
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold truncate">{e.name}</p>
@@ -544,7 +544,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
             </p>
           </div>
 
-          <div className="mt-5 rounded-2xl bg-gradient-dark border border-border p-4 shadow-card flex-1 overflow-y-auto">
+          <div className="premium-surface mt-5 rounded-2xl bg-gradient-dark border border-border p-4 shadow-card flex-1 overflow-y-auto">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">{t("preview.lastSession")}</h3>
               {prev && <p className="text-[10px] text-muted-foreground">{dateStr}</p>}
@@ -576,7 +576,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
                 </div>
                 <ul className="mt-4 space-y-1.5">
                   {prev.sets.map((s, i) => (
-                    <li key={i} className="flex items-center justify-between gap-3 rounded-xl bg-card border border-border px-3 py-2 text-sm">
+                    <li key={i} className="premium-surface flex items-center justify-between gap-3 rounded-xl bg-card border border-border px-3 py-2 text-sm">
                       <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{t("session.set")} {i + 1}</span>
                       <span className="font-mono-timer font-bold text-foreground">
                         {mode === "time"
@@ -655,7 +655,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
 
         {phase === "lifting" && (
           <div className="mt-6 flex-1 flex flex-col">
-            <div className="rounded-3xl bg-gradient-dark border-2 animate-border-pulse p-6 shadow-card flex-1 flex flex-col items-center justify-center">
+            <div className="premium-surface rounded-3xl bg-gradient-dark border-2 animate-border-pulse p-6 shadow-card flex-1 flex flex-col items-center justify-center">
               <p className="text-xl sm:text-2xl font-extrabold tracking-tight text-primary animate-pulse text-center px-2 leading-tight">
                 {t("session.workMsg")}
               </p>
@@ -782,14 +782,14 @@ function focusLabel(score: number): { label: string; tone: string } {
 }
 
 const Stat = ({ label, value }: { label: string; value: number }) => (
-  <div className="rounded-2xl bg-card border border-border p-3">
+  <div className="premium-surface rounded-2xl bg-card border border-border p-3">
     <p className="font-mono-timer text-2xl font-bold">{value}</p>
     <p className="text-[10px] uppercase tracking-wider text-muted-foreground mt-0.5">{label}</p>
   </div>
 );
 
 const MiniStat = ({ label, value }: { label: string; value: string | number }) => (
-  <div className="rounded-xl bg-card border border-border p-2 text-center">
+  <div className="premium-surface rounded-xl bg-card border border-border p-2 text-center">
     <p className="font-mono-timer text-lg font-bold leading-none">{value}</p>
     <p className="text-[9px] uppercase tracking-wider text-muted-foreground mt-1">{label}</p>
   </div>
@@ -824,7 +824,7 @@ const AwayDialog = ({
   t: (k: string, p?: Record<string, string | number>) => string;
 }) => (
   <AlertDialog open={awayMs != null} onOpenChange={v => { if (!v) onClose(); }}>
-    <AlertDialogContent className="rounded-2xl border-border bg-card max-w-sm">
+    <AlertDialogContent className="premium-surface rounded-2xl border-border bg-card max-w-sm">
       <AlertDialogHeader>
         <AlertDialogTitle className="text-xl font-extrabold tracking-tight">
           {t("session.awayTitle", { time: formatAway(awayMs ?? 0) })}
@@ -855,7 +855,7 @@ const ExitDialog = ({
   open, onOpenChange, hasLogs, onConfirm, t,
 }: { open: boolean; onOpenChange: (v: boolean) => void; hasLogs: boolean; onConfirm: () => void; t: (k: string) => string }) => (
   <AlertDialog open={open} onOpenChange={onOpenChange}>
-    <AlertDialogContent className="rounded-2xl border-border bg-card max-w-sm">
+    <AlertDialogContent className="premium-surface rounded-2xl border-border bg-card max-w-sm">
       <AlertDialogHeader>
         <AlertDialogTitle className="text-xl font-extrabold tracking-tight">{t("session.endTitle")}</AlertDialogTitle>
         <AlertDialogDescription className="text-sm text-muted-foreground">
@@ -919,7 +919,7 @@ const LoggingPanel = ({
 
       {/* Bulk weight - applies to all sets if same. Only for weight×reps mode. */}
       {mode === "weight_reps" && (
-        <div className="mt-4 rounded-2xl bg-card border border-border p-3">
+        <div className="premium-surface mt-4 rounded-2xl bg-card border border-border p-3">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground text-center">
             {t("session.weightAll", { unit })}
           </p>
@@ -939,7 +939,7 @@ const LoggingPanel = ({
       {/* Per-set rows */}
       <ul className="mt-3 space-y-2 overflow-y-auto">
         {sets.map((s, i) => (
-          <li key={i} className="rounded-2xl bg-card border border-border p-3">
+          <li key={i} className="premium-surface rounded-2xl bg-card border border-border p-3">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold w-7 h-7 rounded-full bg-secondary text-foreground flex items-center justify-center shrink-0">{i + 1}</span>
               <div className="flex-1 grid grid-cols-2 gap-2">

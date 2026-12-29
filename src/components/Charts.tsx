@@ -74,7 +74,7 @@ export const Charts = ({ onBack }: Props) => {
           points.length === 0 ? (
             <EmptyState text={t("charts.noData")} />
           ) : (
-            <section className="rounded-2xl bg-gradient-dark border border-border p-4 shadow-card">
+            <section className="premium-surface rounded-2xl bg-gradient-dark border border-border p-4 shadow-card">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-primary" />
@@ -141,7 +141,7 @@ export const Charts = ({ onBack }: Props) => {
                 <li key={ex.key}>
                   <button
                     onClick={() => setSelected(ex.key)}
-                    className="w-full rounded-2xl bg-card border border-border/70 p-3.5 flex items-center gap-3.5 text-left transition-base hover:border-primary/40"
+                    className="premium-surface w-full rounded-2xl bg-card border border-border/70 p-3.5 flex items-center gap-3.5 text-left transition-base hover:border-primary/40"
                   >
                     <div className="w-10 h-10 rounded-xl bg-secondary/70 flex items-center justify-center text-muted-foreground shrink-0">
                       <LineChartIcon className="w-[15px] h-[15px]" strokeWidth={1.75} />

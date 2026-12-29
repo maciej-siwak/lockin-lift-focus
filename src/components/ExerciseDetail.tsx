@@ -142,8 +142,8 @@ export const ExerciseDetail = ({ exerciseName, onBack, onStart }: Props) => {
     >
       <div className="pt-5 pb-8 space-y-8 animate-fade-in">
         {/* Hero card: artwork on top, wording underneath */}
-        <div className="rounded-3xl bg-gradient-dark border border-border overflow-hidden shadow-card">
-          <div className="aspect-[4/3] flex items-center justify-center px-6 pt-6 pb-2">
+        <div className="premium-surface rounded-3xl bg-gradient-dark border border-border overflow-hidden shadow-card">
+          <div className="artwork-stage aspect-[4/3] flex items-center justify-center px-6 pt-6 pb-2">
             <img
               src={image}
               alt={info.name}
@@ -159,7 +159,7 @@ export const ExerciseDetail = ({ exerciseName, onBack, onStart }: Props) => {
             <div className="flex items-center gap-2 text-[11px] font-bold text-primary uppercase tracking-[0.2em]">
               <Dumbbell className="w-3.5 h-3.5" /> {type}
             </div>
-            <h1 className="mt-2 text-3xl font-black tracking-tight leading-tight">{localizedName}</h1>
+            <h1 className="mt-2 text-[34px] font-display tracking-tight leading-tight">{localizedName}</h1>
             <div className="mt-3 flex flex-wrap gap-2">
               {muscles.map((m) => (
                 <span
@@ -204,7 +204,7 @@ export const ExerciseDetail = ({ exerciseName, onBack, onStart }: Props) => {
 };
 
 const StatCard = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) => (
-  <div className="rounded-2xl bg-card border border-border p-4 text-center shadow-card">
+  <div className="premium-surface rounded-2xl bg-card border border-border p-4 text-center shadow-card">
     <div className="w-9 h-9 mx-auto rounded-xl bg-primary/10 flex items-center justify-center text-primary">
       {icon}
     </div>
@@ -224,7 +224,7 @@ const InfoSection = ({
   text: string;
   variant?: "default" | "warning";
 }) => (
-  <div className="rounded-2xl bg-card border border-border p-5 shadow-card">
+  <div className="premium-surface rounded-2xl bg-card border border-border p-5 shadow-card">
     <div className="flex items-center gap-2.5">
       <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${variant === "warning" ? "bg-warning/15 text-warning" : "bg-primary/10 text-primary"}`}>
         {icon}

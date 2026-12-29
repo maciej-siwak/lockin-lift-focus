@@ -77,7 +77,7 @@ export const History = ({ onBack }: Props) => {
               );
               const isOpen = !!expanded[s.id];
               return (
-                <li key={s.id} className="rounded-2xl bg-card border border-border p-4 shadow-card">
+                <li key={s.id} className="premium-surface rounded-2xl bg-card border border-border p-4 shadow-card">
                   <div className="flex items-start justify-between gap-3">
                     <button
                       onClick={() => toggle(s.id)}

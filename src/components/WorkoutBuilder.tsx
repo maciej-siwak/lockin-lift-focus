@@ -108,7 +108,7 @@ export const WorkoutBuilder = ({ workoutId, onBack, onSaved }: Props) => {
             value={name}
             onChange={e => setName(e.target.value)}
             placeholder={t("builder.workoutNamePh")}
-            className="mt-2 h-12 text-base bg-card border-border rounded-xl"
+            className="premium-surface mt-2 h-12 text-base bg-card border-border rounded-xl"
           />
         </div>
 
@@ -118,7 +118,7 @@ export const WorkoutBuilder = ({ workoutId, onBack, onSaved }: Props) => {
           </div>
           <ul className="space-y-3">
             {exercises.map((ex, i) => (
-              <li key={ex.id} className="rounded-2xl bg-card border border-border p-4 space-y-3">
+              <li key={ex.id} className="premium-surface rounded-2xl bg-card border border-border p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold w-6 h-6 rounded-full bg-secondary text-foreground flex items-center justify-center">{i + 1}</span>
                   <Input
