@@ -4,21 +4,21 @@ import { Button } from "@/components/ui/button";
 import { getExerciseInfo } from "@/lib/exercises";
 import { useT, useI18n } from "@/lib/i18n";
 import { getLocalizedExerciseFields } from "@/lib/exerciseI18n";
-import benchPressImg from "@/assets/bench-press.webp";
-import inclineDumbbellPressImg from "@/assets/exercises/incline-dumbbell-press.webp";
-import chestDipImg from "@/assets/exercises/chest-dip.webp";
-import cableFlyImg from "@/assets/exercises/cable-fly.webp";
-import machineChestPressImg from "@/assets/exercises/machine-chest-press.webp";
-import closeGripBenchPressImg from "@/assets/exercises/close-grip-bench-press.webp";
-import overheadCableTricepsExtensionImg from "@/assets/exercises/overhead-cable-triceps-extension.webp";
-import cableTricepsPushdownImg from "@/assets/exercises/cable-triceps-pushdown.webp";
-import skullCrusherImg from "@/assets/exercises/skull-crusher.webp";
-import benchDipImg from "@/assets/exercises/bench-dip.webp";
-import barbellCurlImg from "@/assets/exercises/barbell-curl.webp";
-import inclineDumbbellCurlImg from "@/assets/exercises/incline-dumbbell-curl.webp";
-import hammerCurlImg from "@/assets/exercises/hammer-curl.webp";
-import preacherCurlImg from "@/assets/exercises/preacher-curl.webp";
-import cableCurlImg from "@/assets/exercises/cable-curl.webp";
+import benchPressImg from "@/assets/exercises/bench-press-premium.webp.asset.json";
+import inclineDumbbellPressImg from "@/assets/exercises/incline-dumbbell-press-premium.webp.asset.json";
+import chestDipImg from "@/assets/exercises/chest-dip-premium.webp.asset.json";
+import cableFlyImg from "@/assets/exercises/cable-fly-premium.webp.asset.json";
+import machineChestPressImg from "@/assets/exercises/machine-chest-press-premium.webp.asset.json";
+import closeGripBenchPressImg from "@/assets/exercises/close-grip-bench-press-premium.webp.asset.json";
+import overheadCableTricepsExtensionImg from "@/assets/exercises/overhead-cable-triceps-extension-premium.webp.asset.json";
+import cableTricepsPushdownImg from "@/assets/exercises/cable-triceps-pushdown-premium.webp.asset.json";
+import skullCrusherImg from "@/assets/exercises/skull-crusher-premium.webp.asset.json";
+import benchDipImg from "@/assets/exercises/bench-dip-premium.webp.asset.json";
+import barbellCurlImg from "@/assets/exercises/barbell-curl-premium.webp.asset.json";
+import inclineDumbbellCurlImg from "@/assets/exercises/incline-dumbbell-curl-premium.webp.asset.json";
+import hammerCurlImg from "@/assets/exercises/hammer-curl-premium.webp.asset.json";
+import preacherCurlImg from "@/assets/exercises/preacher-curl-premium.webp.asset.json";
+import cableCurlImg from "@/assets/exercises/cable-curl-premium.webp.asset.json";
 import deadliftImg from "@/assets/exercises/deadlift.webp";
 import pullUpImg from "@/assets/exercises/pull-up.webp";
 import barbellRowImg from "@/assets/exercises/barbell-row.webp";
@@ -42,22 +42,22 @@ interface Props {
 }
 
 const IMAGES: Record<string, string> = {
-  "bench-press": benchPressImg,
-  "barbell-bench-press": benchPressImg,
-  "incline-dumbbell-press": inclineDumbbellPressImg,
-  "chest-dip": chestDipImg,
-  "cable-fly": cableFlyImg,
-  "machine-chest-press": machineChestPressImg,
-  "close-grip-bench-press": closeGripBenchPressImg,
-  "overhead-cable-triceps-extension": overheadCableTricepsExtensionImg,
-  "cable-triceps-pushdown": cableTricepsPushdownImg,
-  "skull-crusher": skullCrusherImg,
-  "bench-dip": benchDipImg,
-  "barbell-curl": barbellCurlImg,
-  "incline-dumbbell-curl": inclineDumbbellCurlImg,
-  "hammer-curl": hammerCurlImg,
-  "preacher-curl": preacherCurlImg,
-  "cable-curl": cableCurlImg,
+  "bench-press": benchPressImg.url,
+  "barbell-bench-press": benchPressImg.url,
+  "incline-dumbbell-press": inclineDumbbellPressImg.url,
+  "chest-dip": chestDipImg.url,
+  "cable-fly": cableFlyImg.url,
+  "machine-chest-press": machineChestPressImg.url,
+  "close-grip-bench-press": closeGripBenchPressImg.url,
+  "overhead-cable-triceps-extension": overheadCableTricepsExtensionImg.url,
+  "cable-triceps-pushdown": cableTricepsPushdownImg.url,
+  "skull-crusher": skullCrusherImg.url,
+  "bench-dip": benchDipImg.url,
+  "barbell-curl": barbellCurlImg.url,
+  "incline-dumbbell-curl": inclineDumbbellCurlImg.url,
+  "hammer-curl": hammerCurlImg.url,
+  "preacher-curl": preacherCurlImg.url,
+  "cable-curl": cableCurlImg.url,
   "deadlift": deadliftImg,
   "pull-up": pullUpImg,
   "barbell-row": barbellRowImg,
@@ -112,7 +112,7 @@ export const ExerciseDetail = ({ exerciseName, onBack, onStart }: Props) => {
   const t = useT();
   const { lang } = useI18n();
   const info = getExerciseInfo(exerciseName);
-  const image = IMAGES[info.imageKey] ?? benchPressImg;
+  const image = IMAGES[info.imageKey] ?? benchPressImg.url;
   const nameKey = NAME_KEYS[info.name];
   const localizedName = nameKey ? t(nameKey) : info.name;
   const l = getLocalizedExerciseFields(info.imageKey, lang);
