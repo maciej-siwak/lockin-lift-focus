@@ -29,11 +29,11 @@ import dumbbellLateralRaiseImg from "@/assets/exercises/dumbbell-lateral-raise-p
 import rearDeltFlyImg from "@/assets/exercises/rear-delt-fly-premium.webp.asset.json";
 import facePullImg from "@/assets/exercises/face-pull-premium.webp.asset.json";
 import arnoldPressImg from "@/assets/exercises/arnold-press-premium.webp.asset.json";
-import backSquatImg from "@/assets/exercises/back-squat.webp";
-import romanianDeadliftImg from "@/assets/exercises/romanian-deadlift.webp";
-import legPressImg from "@/assets/exercises/leg-press.webp";
-import bulgarianSplitSquatImg from "@/assets/exercises/bulgarian-split-squat.webp";
-import standingCalfRaiseImg from "@/assets/exercises/standing-calf-raise.webp";
+import backSquatImg from "@/assets/exercises/back-squat-premium.webp.asset.json";
+import romanianDeadliftImg from "@/assets/exercises/romanian-deadlift-premium.webp.asset.json";
+import legPressImg from "@/assets/exercises/leg-press-premium.webp.asset.json";
+import bulgarianSplitSquatImg from "@/assets/exercises/bulgarian-split-squat-premium.webp.asset.json";
+import standingCalfRaiseImg from "@/assets/exercises/standing-calf-raise-premium.webp.asset.json";
 
 interface Props {
   exerciseName: string;
@@ -68,11 +68,11 @@ const IMAGES: Record<string, string> = {
   "rear-delt-fly": rearDeltFlyImg.url,
   "face-pull": facePullImg.url,
   "arnold-press": arnoldPressImg.url,
-  "back-squat": backSquatImg,
-  "romanian-deadlift": romanianDeadliftImg,
-  "leg-press": legPressImg,
-  "bulgarian-split-squat": bulgarianSplitSquatImg,
-  "standing-calf-raise": standingCalfRaiseImg,
+  "back-squat": backSquatImg.url,
+  "romanian-deadlift": romanianDeadliftImg.url,
+  "leg-press": legPressImg.url,
+  "bulgarian-split-squat": bulgarianSplitSquatImg.url,
+  "standing-calf-raise": standingCalfRaiseImg.url,
 };
 
 const NAME_KEYS: Record<string, string> = {
