@@ -19,16 +19,16 @@ import inclineDumbbellCurlImg from "@/assets/exercises/incline-dumbbell-curl-pre
 import hammerCurlImg from "@/assets/exercises/hammer-curl-premium.webp.asset.json";
 import preacherCurlImg from "@/assets/exercises/preacher-curl-premium.webp.asset.json";
 import cableCurlImg from "@/assets/exercises/cable-curl-premium.webp.asset.json";
-import deadliftImg from "@/assets/exercises/deadlift.webp";
-import pullUpImg from "@/assets/exercises/pull-up.webp";
-import barbellRowImg from "@/assets/exercises/barbell-row.webp";
-import latPulldownImg from "@/assets/exercises/lat-pulldown.webp";
-import seatedCableRowImg from "@/assets/exercises/seated-cable-row.webp";
-import overheadPressImg from "@/assets/exercises/overhead-press.webp";
-import dumbbellLateralRaiseImg from "@/assets/exercises/dumbbell-lateral-raise.webp";
-import rearDeltFlyImg from "@/assets/exercises/rear-delt-fly.webp";
-import facePullImg from "@/assets/exercises/face-pull.webp";
-import arnoldPressImg from "@/assets/exercises/arnold-press.webp";
+import deadliftImg from "@/assets/exercises/deadlift-premium.webp.asset.json";
+import pullUpImg from "@/assets/exercises/pull-up-premium.webp.asset.json";
+import barbellRowImg from "@/assets/exercises/barbell-row-premium.webp.asset.json";
+import latPulldownImg from "@/assets/exercises/lat-pulldown-premium.webp.asset.json";
+import seatedCableRowImg from "@/assets/exercises/seated-cable-row-premium.webp.asset.json";
+import overheadPressImg from "@/assets/exercises/overhead-press-premium.webp.asset.json";
+import dumbbellLateralRaiseImg from "@/assets/exercises/dumbbell-lateral-raise-premium.webp.asset.json";
+import rearDeltFlyImg from "@/assets/exercises/rear-delt-fly-premium.webp.asset.json";
+import facePullImg from "@/assets/exercises/face-pull-premium.webp.asset.json";
+import arnoldPressImg from "@/assets/exercises/arnold-press-premium.webp.asset.json";
 import backSquatImg from "@/assets/exercises/back-squat.webp";
 import romanianDeadliftImg from "@/assets/exercises/romanian-deadlift.webp";
 import legPressImg from "@/assets/exercises/leg-press.webp";
@@ -58,16 +58,16 @@ const IMAGES: Record<string, string> = {
   "hammer-curl": hammerCurlImg.url,
   "preacher-curl": preacherCurlImg.url,
   "cable-curl": cableCurlImg.url,
-  "deadlift": deadliftImg,
-  "pull-up": pullUpImg,
-  "barbell-row": barbellRowImg,
-  "lat-pulldown": latPulldownImg,
-  "seated-cable-row": seatedCableRowImg,
-  "overhead-press": overheadPressImg,
-  "dumbbell-lateral-raise": dumbbellLateralRaiseImg,
-  "rear-delt-fly": rearDeltFlyImg,
-  "face-pull": facePullImg,
-  "arnold-press": arnoldPressImg,
+  "deadlift": deadliftImg.url,
+  "pull-up": pullUpImg.url,
+  "barbell-row": barbellRowImg.url,
+  "lat-pulldown": latPulldownImg.url,
+  "seated-cable-row": seatedCableRowImg.url,
+  "overhead-press": overheadPressImg.url,
+  "dumbbell-lateral-raise": dumbbellLateralRaiseImg.url,
+  "rear-delt-fly": rearDeltFlyImg.url,
+  "face-pull": facePullImg.url,
+  "arnold-press": arnoldPressImg.url,
   "back-squat": backSquatImg,
   "romanian-deadlift": romanianDeadliftImg,
   "leg-press": legPressImg,

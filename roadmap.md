@@ -6,4 +6,5 @@
 # Exercise artwork
 - [x] Replace and inspect the first 15 high-quality illustrations: chest and arms.
 - [x] Verify the first batch in exercise details.
-- [ ] Replace remaining 15 back, shoulder, and leg illustrations when the user returns for the second batch.
+- [x] Replace and check 10 back and shoulder illustrations.
+- [ ] Replace the five leg illustrations when credits are available: Back Squat, Romanian Deadlift, Leg Press, Bulgarian Split Squat, Standing Calf Raise.
