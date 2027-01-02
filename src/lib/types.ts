@@ -47,6 +47,8 @@ export interface SessionLog {
   exercises: ExerciseLog[];
   /** Times the user left the app (tab/app backgrounded) during this session. */
   focusBreaks?: number;
+  /** Counted exits lasting strictly longer than 60 seconds. */
+  longFocusBreaks?: number;
   /** Total ms spent away from the app during this session. */
   awayMs?: number;
   /** 0–100 focus score computed at session end. */

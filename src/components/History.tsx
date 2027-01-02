@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Dumbbell, Trash2, ChevronDown, ChevronUp, Share2 } from "lucide-react";
 import { AppShell } from "./AppShell";
+import { focusLabel } from "@/lib/focus";
 import { storage } from "@/lib/storage";
 import type { SessionLog, SetLog } from "@/lib/types";
 import { toast } from "sonner";
@@ -128,9 +129,9 @@ export const History = ({ onBack }: Props) => {
                           </span>
                           {s.focusScore != null && (
                             <span className={`font-bold uppercase tracking-wider ${
-                              s.focusScore >= 85 ? "text-primary" : s.focusScore >= 60 ? "text-foreground" : "text-muted-foreground"
+                              focusLabel(s.focusScore).tone
                             }`}>
-                              {s.focusScore}/100 · {s.focusScore >= 85 ? t("session.lockedInLabel") : s.focusScore >= 60 ? t("session.focused") : t("session.distracted")}
+                              {s.focusScore}/100 · {t(focusLabel(s.focusScore).key)}
                             </span>
                           )}
                         </div>

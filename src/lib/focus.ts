@@ -1,9 +1,8 @@
 /** Departures this short are treated as accidental app switches. */
 export const ACCIDENTAL_SWITCH_MS = 1000;
 
-const FREQUENCY_POINTS_PER_BREAK = 5;
-const FREQUENCY_BASELINE_MINUTES = 30;
-const FREQUENCY_PENALTY_CAP = 30;
+const POINTS_PER_BREAK = 5;
+const LONG_BREAK_MS = 60_000;
 
 /** A departure counts as a focus break only when it lasted longer than an accidental switch. */
 export function isCountedBreak(awayMs: number): boolean {
@@ -15,6 +14,7 @@ export class FocusTracker {
   private awayStart: number | null = null;
   private totalAway = 0;
   private totalBreaks = 0;
+  private totalLongBreaks = 0;
 
   leave(now: number) {
     if (this.awayStart === null) this.awayStart = now;
@@ -26,31 +26,33 @@ export class FocusTracker {
     this.awayStart = null;
     this.totalAway += elapsed;
     if (isCountedBreak(elapsed)) this.totalBreaks += 1;
+    if (elapsed > LONG_BREAK_MS) this.totalLongBreaks += 1;
     return elapsed;
   }
 
   snapshot(now: number) {
     const pending = this.awayStart === null ? 0 : Math.max(0, now - this.awayStart);
-    return { awayMs: this.totalAway + pending, breaks: this.totalBreaks + (isCountedBreak(pending) ? 1 : 0) };
+    return {
+      awayMs: this.totalAway + pending,
+      breaks: this.totalBreaks + (isCountedBreak(pending) ? 1 : 0),
+      longBreaks: this.totalLongBreaks + (pending > LONG_BREAK_MS ? 1 : 0),
+    };
   }
 }
 
-/**
- * Focus score, 0–100.
- * - Time away: subtract the percentage of the session spent away (session length includes time away).
- * - Frequency: subtract 5 points per break, normalised to a 30-minute session
- *   (sessions shorter than 30 minutes are treated as 30 minutes), capped at 30 points.
- */
-export function computeFocusScore(input: { breaks: number; awayMs: number; durationMs: number }): number {
-  const duration = Math.max(0, input.durationMs);
-  const away = Math.max(0, Math.min(input.awayMs, duration));
-  const awayPenalty = duration > 0 ? (away / duration) * 100 : 0;
-  const minutes = Math.max(FREQUENCY_BASELINE_MINUTES, duration / 60_000);
-  const frequencyPenalty = Math.min(
-    FREQUENCY_PENALTY_CAP,
-    Math.max(0, input.breaks) * FREQUENCY_POINTS_PER_BREAK * (FREQUENCY_BASELINE_MINUTES / minutes),
-  );
-  return Math.max(0, Math.min(100, Math.round(100 - awayPenalty - frequencyPenalty)));
+/** Deduct 5 per exit, plus 5 once for each exit longer than 60 seconds. */
+export function computeFocusScore(input: { breaks: number; longBreaks: number }): number {
+  const breaks = Math.max(0, input.breaks);
+  const longBreaks = Math.max(0, Math.min(input.longBreaks, breaks));
+  return Math.max(0, 100 - POINTS_PER_BREAK * (breaks + longBreaks));
+}
+
+/** Shared score bands for session completion and history. */
+export function focusLabel(score: number): { key: string; tone: string } {
+  if (score >= 100) return { key: "session.perfect", tone: "text-primary" };
+  if (score >= 80) return { key: "session.focused", tone: "text-foreground" };
+  if (score >= 60) return { key: "session.slightlyDistracted", tone: "text-foreground" };
+  return { key: "session.distracted", tone: "text-muted-foreground" };
 }
 
 /** Whole seconds left until a scheduled finish time, never negative. */

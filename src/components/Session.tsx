@@ -7,7 +7,7 @@ import type { Workout, SessionLog, ExerciseLog, SetLog, ExerciseMode } from "@/l
 import { beep, vibrate } from "@/lib/feedback";
 import { toast } from "sonner";
 import { useT } from "@/lib/i18n";
-import { computeFocusScore, FocusTracker, formatAway, isCountedBreak, secondsUntil } from "@/lib/focus";
+import { computeFocusScore, focusLabel, FocusTracker, formatAway, isCountedBreak, secondsUntil } from "@/lib/focus";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -48,13 +48,12 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
   const [pendingSets, setPendingSets] = useState<SetLog[]>([]);
   const sessionIdRef = useRef(uid());
   const startedAtRef = useRef(Date.now());
-  const startedClockRef = useRef(performance.now());
-  const finishedDurationRef = useRef(0);
   const wakeLockRef = useRef<any>(null);
   const lastBeepRef = useRef(-1);
 
   // Focus tracking
   const [focusBreaks, setFocusBreaks] = useState(0);
+  const [longBreaks, setLongBreaks] = useState(0);
   const [awayMs, setAwayMs] = useState(0);
   const focusTrackerRef = useRef(new FocusTracker());
   const [awayNotice, setAwayNotice] = useState<number | null>(null);
@@ -165,6 +164,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
       const stats = focusTrackerRef.current.snapshot(now);
       setAwayMs(stats.awayMs);
       setFocusBreaks(stats.breaks);
+      setLongBreaks(stats.longBreaks);
       if (isCountedBreak(delta)) setAwayNotice(delta);
     };
     const onVis = () => (document.visibilityState === "hidden" ? leave() : comeBack());
@@ -310,17 +310,16 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
     const stats = focusTrackerRef.current.snapshot(now);
     const totalAway = stats.awayMs;
     const endedAt = Date.now();
-    const durationMs = Math.max(0, now - startedClockRef.current);
     if (finished) {
       endedAtRef.current = endedAt;
-      finishedDurationRef.current = durationMs;
       phaseRef.current = "done";
       focusTrackerRef.current.returnAt(now);
       setAwayMs(totalAway);
       setFocusBreaks(stats.breaks);
+      setLongBreaks(stats.longBreaks);
       setAwayNotice(null);
     }
-    const focusScore = computeFocusScore({ breaks: stats.breaks, awayMs: totalAway, durationMs });
+    const focusScore = computeFocusScore(stats);
     const session: SessionLog = {
       id: sessionIdRef.current,
       workoutId: workout.id,
@@ -329,6 +328,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
       endedAt,
       exercises: newLogs,
       focusBreaks: stats.breaks,
+      longFocusBreaks: stats.longBreaks,
       awayMs: totalAway,
       focusScore,
     };
@@ -401,8 +401,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
     const totalAway = awayMs;
     const focusScore = computeFocusScore({
       breaks: focusBreaks,
-      awayMs: totalAway,
-      durationMs: finishedDurationRef.current,
+      longBreaks,
     });
     const fl = focusLabel(focusScore);
     return (
@@ -424,7 +423,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
               <p className={`mt-1 font-mono-timer text-3xl font-extrabold ${fl.tone}`}>{focusScore}<span className="text-muted-foreground text-base">/100</span></p>
             </div>
             <span className={`text-xs font-bold uppercase tracking-wider ${fl.tone}`}>
-              {fl.label === "Locked In" ? t("session.lockedInLabel") : fl.label === "Focused" ? t("session.focused") : t("session.distracted")}
+              {t(fl.key)}
             </span>
           </div>
           <p className="mt-2 text-[11px] text-muted-foreground">
@@ -774,12 +773,6 @@ function formatTime(s: number) {
   const sec = s % 60;
   if (m > 0) return `${m}:${String(sec).padStart(2, "0")}`;
   return String(sec);
-}
-
-function focusLabel(score: number): { label: string; tone: string } {
-  if (score >= 85) return { label: "Locked In", tone: "text-primary" };
-  if (score >= 60) return { label: "Focused", tone: "text-foreground" };
-  return { label: "Distracted", tone: "text-muted-foreground" };
 }
 
 const Stat = ({ label, value }: { label: string; value: number }) => (
