@@ -7,7 +7,7 @@ import type { Workout, SessionLog, ExerciseLog, SetLog, ExerciseMode } from "@/l
 import { beep, vibrate } from "@/lib/feedback";
 import { toast } from "sonner";
 import { useT } from "@/lib/i18n";
-import { computeFocusScore, formatAway, isCountedBreak, secondsUntil } from "@/lib/focus";
+import { computeFocusScore, FocusTracker, formatAway, isCountedBreak, secondsUntil } from "@/lib/focus";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -48,13 +48,15 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
   const [pendingSets, setPendingSets] = useState<SetLog[]>([]);
   const sessionIdRef = useRef(uid());
   const startedAtRef = useRef(Date.now());
+  const startedClockRef = useRef(performance.now());
+  const finishedDurationRef = useRef(0);
   const wakeLockRef = useRef<any>(null);
   const lastBeepRef = useRef(-1);
 
   // Focus tracking
   const [focusBreaks, setFocusBreaks] = useState(0);
   const [awayMs, setAwayMs] = useState(0);
-  const awayStartRef = useRef<number | null>(null);
+  const focusTrackerRef = useRef(new FocusTracker());
   const [awayNotice, setAwayNotice] = useState<number | null>(null);
   const endedAtRef = useRef<number | null>(null);
   const phaseRef = useRef<Phase>(phase);
@@ -147,40 +149,28 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
     };
   }, []);
 
-  // Focus tracking — time away always counts; a departure longer than an accidental switch is a focus break.
-  // Leaving is detected three ways, because not every phone, browser or embedded preview reports all of them:
-  // the page being hidden, the window losing focus, and the clock jumping while the app was frozen.
+  // Only actual lifecycle signals start an absence. A slow foreground tick is not an exit.
+  // Use a monotonic clock so adjusting the device clock cannot change the return notice.
   useEffect(() => {
-    let lastBeat = Date.now();
-    let lastReturn = 0;
     const leave = () => {
-      if (!awayStartRef.current) awayStartRef.current = Date.now();
-    };
-    const recordAway = (delta: number) => {
-      lastReturn = Date.now();
-      if (delta <= 0) return;
-      setAwayMs(ms => ms + delta);
-      if (isCountedBreak(delta)) {
-        setFocusBreaks(n => n + 1);
-        if (phaseRef.current !== "done") setAwayNotice(delta);
-      }
+      if (phaseRef.current === "done") return;
+      focusTrackerRef.current.leave(performance.now());
     };
     const comeBack = () => {
-      if (!awayStartRef.current) return;
+      if (phaseRef.current === "done") return;
       if (document.visibilityState !== "visible" || !document.hasFocus()) return;
-      const delta = Date.now() - awayStartRef.current;
-      awayStartRef.current = null;
-      recordAway(delta);
+      const now = performance.now();
+      const delta = focusTrackerRef.current.returnAt(now);
+      if (delta === null) return;
+      const stats = focusTrackerRef.current.snapshot(now);
+      setAwayMs(stats.awayMs);
+      setFocusBreaks(stats.breaks);
+      if (isCountedBreak(delta)) setAwayNotice(delta);
     };
     const onVis = () => (document.visibilityState === "hidden" ? leave() : comeBack());
     const onBlur = () => { if (!document.hasFocus()) leave(); };
-    const beat = setInterval(() => {
-      const now = Date.now();
-      const gap = now - lastBeat;
-      // The app was frozen in the background without telling us it was hidden
-      if (gap > 4000 && !awayStartRef.current && lastReturn < lastBeat) recordAway(gap);
-      lastBeat = now;
-    }, 1000);
+    // Reconcile visibility-before-focus ordering without inventing an absence.
+    const beat = setInterval(comeBack, 250);
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("pagehide", leave);
     window.addEventListener("pageshow", comeBack);
@@ -314,12 +304,23 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
     setPhase("ready");
   };
 
-  const saveLogged = (newLogs: ExerciseLog[]) => {
+  const saveLogged = (newLogs: ExerciseLog[], finished = false) => {
     // Snapshot focus stats. If currently away, include current away interval.
-    const totalAway = awayMs + (awayStartRef.current ? Date.now() - awayStartRef.current : 0);
+    const now = performance.now();
+    const stats = focusTrackerRef.current.snapshot(now);
+    const totalAway = stats.awayMs;
     const endedAt = Date.now();
-    endedAtRef.current = endedAt;
-    const focusScore = computeFocusScore({ breaks: focusBreaks, awayMs: totalAway, durationMs: endedAt - startedAtRef.current });
+    const durationMs = Math.max(0, now - startedClockRef.current);
+    if (finished) {
+      endedAtRef.current = endedAt;
+      finishedDurationRef.current = durationMs;
+      phaseRef.current = "done";
+      focusTrackerRef.current.returnAt(now);
+      setAwayMs(totalAway);
+      setFocusBreaks(stats.breaks);
+      setAwayNotice(null);
+    }
+    const focusScore = computeFocusScore({ breaks: stats.breaks, awayMs: totalAway, durationMs });
     const session: SessionLog = {
       id: sessionIdRef.current,
       workoutId: workout.id,
@@ -327,7 +328,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
       startedAt: startedAtRef.current,
       endedAt,
       exercises: newLogs,
-      focusBreaks,
+      focusBreaks: stats.breaks,
       awayMs: totalAway,
       focusScore,
     };
@@ -348,7 +349,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
     const maxW = pendingSets.reduce((m, s) => Math.max(m, s.weight), 0);
     if (maxW > 0) storage.setLastWeight(current.name, maxW);
 
-    saveLogged(nextLogs);
+    saveLogged(nextLogs, new Set([...completedIds, current.id]).size >= workout.exercises.length);
 
     const nextCompleted = new Set(completedIds);
     nextCompleted.add(current.id);
@@ -387,7 +388,7 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
 
   const confirmExit = () => {
     setExitOpen(false);
-    saveLogged(logs);
+    saveLogged(logs, true);
     toast(t("session.endedToast"));
     onExit();
   };
@@ -397,11 +398,11 @@ export const Session = ({ workoutId, startAtIndex, onExit, onViewExercise }: Pro
     const totalReps = logs.reduce((s, e) => s + e.sets.reduce((ss, x) => ss + x.reps, 0), 0);
     const totalVolume = logs.reduce((s, e) => s + e.sets.reduce((ss, x) => ss + x.reps * x.weight, 0), 0);
     const setsLogged = logs.reduce((s, e) => s + e.sets.length, 0);
-    const totalAway = awayMs + (awayStartRef.current ? Date.now() - awayStartRef.current : 0);
+    const totalAway = awayMs;
     const focusScore = computeFocusScore({
       breaks: focusBreaks,
       awayMs: totalAway,
-      durationMs: (endedAtRef.current ?? Date.now()) - startedAtRef.current,
+      durationMs: finishedDurationRef.current,
     });
     const fl = focusLabel(focusScore);
     return (

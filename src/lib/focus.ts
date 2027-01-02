@@ -1,5 +1,5 @@
 /** Departures this short are treated as accidental app switches. */
-export const ACCIDENTAL_SWITCH_MS = 3000;
+export const ACCIDENTAL_SWITCH_MS = 1000;
 
 const FREQUENCY_POINTS_PER_BREAK = 5;
 const FREQUENCY_BASELINE_MINUTES = 30;
@@ -8,6 +8,31 @@ const FREQUENCY_PENALTY_CAP = 30;
 /** A departure counts as a focus break only when it lasted longer than an accidental switch. */
 export function isCountedBreak(awayMs: number): boolean {
   return awayMs > ACCIDENTAL_SWITCH_MS;
+}
+
+/** One interval per departure, even when blur and visibility events overlap. */
+export class FocusTracker {
+  private awayStart: number | null = null;
+  private totalAway = 0;
+  private totalBreaks = 0;
+
+  leave(now: number) {
+    if (this.awayStart === null) this.awayStart = now;
+  }
+
+  returnAt(now: number): number | null {
+    if (this.awayStart === null) return null;
+    const elapsed = Math.max(0, now - this.awayStart);
+    this.awayStart = null;
+    this.totalAway += elapsed;
+    if (isCountedBreak(elapsed)) this.totalBreaks += 1;
+    return elapsed;
+  }
+
+  snapshot(now: number) {
+    const pending = this.awayStart === null ? 0 : Math.max(0, now - this.awayStart);
+    return { awayMs: this.totalAway + pending, breaks: this.totalBreaks + (isCountedBreak(pending) ? 1 : 0) };
+  }
 }
 
 /**
